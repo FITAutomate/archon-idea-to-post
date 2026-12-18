@@ -15,6 +15,10 @@ archon workflow run idea-to-post --no-worktree \
 
 You get `post.txt`, `post.json` and `clip.mp4` (1080x1080) in the run's artifacts folder. Posting stays your job. The workflow never touches X.
 
+## Why FIT Automate built this
+
+FIT Automate builds governed automation for small businesses. AI does the judgment, code does the checking, and a person stays in control of anything public. This workflow is that model pointed at our own marketing. Ideas come out of client calls, events and podcast appearances, and most never become a post because writing it and making a graphic takes time we spend on clients. Now an idea is a sentence or three and one command. Swap `look.json` and the same workflow makes posts in a client's colors. The run log is the proof we show clients that AI inside a workflow can be checked, not just trusted.
+
 ## Why a workflow and not a skill
 
 One prompt that says "write a post and make a graphic" can't promise much. It can add a statistic nobody gave it. It can write a headline too long for the frame. It can do both differently tomorrow.
