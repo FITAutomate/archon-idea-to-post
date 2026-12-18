@@ -52,7 +52,8 @@ def check(draft: dict, idea: str) -> list[str]:
     post_words, idea_words = words(str(draft.get("post", ""))), words(idea)
     shared = sum(1 for i in range(len(post_words) - 7)
                  if " ".join(post_words[i:i + 8]) in " ".join(idea_words))
-    if post_words and shared >= 3:
+    windows = max(len(post_words) - 7, 1)
+    if post_words and shared / windows > 0.4:  # a retold story may repeat a phrase; a pasted idea repeats most of it
         problems.append("post copies the idea word for word: rewrite it for a reader on X")
     invented = numbers(text) - numbers(idea)
     if invented:
