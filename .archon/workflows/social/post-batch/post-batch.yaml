@@ -1,0 +1,57 @@
+# post-batch: every open idea in a queue file becomes an X post, a LinkedIn post and a clip.
+#
+# DAG:
+#   load      (script)    reads the queue file, picks the first open ideas, up to `limit`
+#   post-each (workflow)  one idea-to-post child run per idea; each child has its own
+#                         artifacts, gates and loop, so one refused idea does not stop the rest
+#   collect   (script)    copies each child's files into this run's artifacts, writes batch.md,
+#                         and ticks the ideas that produced a post in the queue file
+#
+# The queue is the only thing you fill. A person, or an agent that prepares ideas ahead of
+# time, adds one bullet per idea. Nothing is posted: batch.md is the review page.
+#
+# Run:
+#   archon workflow run post-batch --no-worktree --input queue=ideas.md "batch"
+
+name: post-batch
+description: |
+  Use when: you have several ideas waiting in a queue file and want the posts and clips for
+  all of them in one run, for example once a week.
+  Does: reads the open ideas (`- [ ] ...`) -> runs idea-to-post once per idea -> collects
+        post.txt, post-linkedin.txt and clip.mp4 per idea -> writes batch.md -> ticks the
+        ideas that produced a post (`- [x] ...`). A refused idea stays open and is reported.
+  Output: $ARTIFACTS_DIR/batch.md and one folder per idea.
+  NOT for: posting, scheduling, or writing the ideas.
+model: medium
+inputs:
+  queue:
+    default: "ideas.md"
+    description: Path of the queue file. One idea per bullet, `- [ ] two or three sentences`.
+  limit:
+    default: "5"
+    description: The most ideas one run takes from the queue. Each idea renders one clip, about 2.5 minutes.
+
+worktree:
+  enabled: false
+
+nodes:
+  - id: load
+    script: load_queue
+    runtime: uv
+
+  - id: post-each
+    depends_on: [load]
+    workflow: idea-to-post
+    fan_out:
+      items: "$load.output.ideas"
+      as: idea
+      max_parallel: 2
+
+  - id: collect
+    depends_on: [post-each, load]
+    trigger_rule: all_done
+    script: collect_batch
+    runtime: uv
+    with:
+      picked: "$load.output"
+      results: "$post-each.output"

@@ -3,6 +3,7 @@ fixture:
   expect: completed
 draft:
   post: "Copy-paste between tools eats a day a week. A governed workflow does it the same way every time."
+  linkedin: "Copy-paste between tools eats a day a week.\n\nA governed workflow does that work the same way every time, and a person approves before money moves."
   headline: "A day a week, gone"
   beats: ["Copy-paste between tools", "Same steps every time", "A person approves money moves"]
   closer: "Get the day back"
@@ -15,6 +16,6 @@ review:
 final-gate:
   ok: true
   problems: []
-render: '{"clip": "clip.mp4", "post": "post.txt"}'
+render: '{"clip": "clip.mp4", "post": "post.txt", "linkedin": "post-linkedin.txt"}'
 proof: "ready"
 exec-code: false

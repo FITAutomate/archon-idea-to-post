@@ -8,6 +8,7 @@ fixture:
     idea: "Most small businesses lose a day a week to copy-paste between their tools."
 draft:
   post: "Small firms save 40% of their week — leverage one workflow."
+  linkedin: "Small firms lose time to copy-paste between their tools.\n\nOne workflow takes that work over."
   headline: "Save 40% now"
   beats: ["Copy-paste between tools", "Same steps every time", "A person approves money moves"]
   closer: "Get the day back"

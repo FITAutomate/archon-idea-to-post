@@ -1,0 +1,15 @@
+# Green path: two ideas picked, both children return their files, the collect node reports two ready.
+fixture:
+  expect: completed
+load:
+  queue: ideas.md
+  ideas: ["First idea.", "Second idea."]
+  lines: [3, 5]
+post-each:
+  - { clip: clip.mp4, post: post.txt, linkedin: post-linkedin.txt }
+  - { clip: clip.mp4, post: post.txt, linkedin: post-linkedin.txt }
+collect:
+  ready: 2
+  refused: 0
+  report: batch.md
+exec-code: false

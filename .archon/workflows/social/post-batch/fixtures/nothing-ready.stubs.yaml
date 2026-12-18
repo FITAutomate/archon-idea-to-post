@@ -1,0 +1,13 @@
+# Red path, real code: the load and collect scripts run for real on ideas.example.md. Both
+# child runs are stubbed as failed, so no idea produced a post. The collect node must write
+# the report, leave both ideas open and fail the run: an empty batch is not a success.
+fixture:
+  expect: failed
+  fail-node: collect
+  inputs:
+    queue: ideas.example.md
+    limit: "2"
+post-each:
+  - { archon_failed: true }
+  - { archon_failed: true }
+exec-code: true

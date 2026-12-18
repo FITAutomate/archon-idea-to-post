@@ -10,7 +10,8 @@ import os
 import re
 import sys
 
-LIMITS = {"post": 280, "headline": 40, "closer": 32}
+LIMITS = {"post": 280, "linkedin": 1300, "headline": 40, "closer": 32}
+HASHTAGS = {"post": 1, "linkedin": 3}  # the most hashtags each post may carry
 BEAT_LIMIT = 48
 BANNED = ["leverage", "seamless", "robust", "game-changer", "revolutionize",
           "unlock", "supercharge", "delve", "cutting-edge"]
@@ -22,7 +23,7 @@ def numbers(text: str) -> set[str]:
 
 def check(draft: dict, idea: str) -> list[str]:
     problems = []
-    for field in ("post", "headline", "closer"):
+    for field in LIMITS:
         value = draft.get(field)
         if not isinstance(value, str) or not value.strip():
             problems.append(f"{field} is empty")
@@ -38,23 +39,27 @@ def check(draft: dict, idea: str) -> list[str]:
         elif len(beat) > BEAT_LIMIT:
             problems.append(f"beat {i} is {len(beat)} characters, limit {BEAT_LIMIT}")
 
-    text = " ".join(str(draft.get(f, "")) for f in ("post", "headline", "closer")) + " " + " ".join(map(str, beats))
+    text = " ".join(str(draft.get(f, "")) for f in LIMITS) + " " + " ".join(map(str, beats))
     if "—" in text or "–" in text:
         problems.append("contains an em dash or en dash")
-    if text.count("#") > 1:
-        problems.append("more than one hashtag")
+    for field, most in HASHTAGS.items():
+        if str(draft.get(field, "")).count("#") > most:
+            problems.append(f"{field} has more than {most} hashtag{'s' if most > 1 else ''}")
     lower = text.lower()
     for word in BANNED:
         if word in lower:
             problems.append(f"banned word: {word}")
     def words(t: str) -> list[str]:
         return re.findall(r"[a-z0-9']+", t.lower())
-    post_words, idea_words = words(str(draft.get("post", ""))), words(idea)
-    shared = sum(1 for i in range(len(post_words) - 7)
-                 if " ".join(post_words[i:i + 8]) in " ".join(idea_words))
-    windows = max(len(post_words) - 7, 1)
-    if post_words and shared / windows > 0.4:  # a retold story may repeat a phrase; a pasted idea repeats most of it
-        problems.append("post copies the idea word for word: rewrite it for a reader on X")
+    idea_text = " ".join(words(idea))
+    for field in HASHTAGS:
+        post_words = words(str(draft.get(field, "")))
+        shared = sum(1 for i in range(len(post_words) - 7) if " ".join(post_words[i:i + 8]) in idea_text)
+        windows = max(len(post_words) - 7, 1)
+        if post_words and shared / windows > 0.4:  # a retold story may repeat a phrase; a pasted idea repeats most of it
+            problems.append(f"{field} copies the idea word for word: rewrite it for a reader scrolling a feed")
+    if str(draft.get("linkedin", "")).strip() == str(draft.get("post", "")).strip() != "":
+        problems.append("linkedin is the X post again: write it for LinkedIn")
     invented = numbers(text) - numbers(idea)
     if invented:
         problems.append(f"numbers not in the idea: {', '.join(sorted(invented))}")
