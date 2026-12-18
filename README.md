@@ -1,0 +1,91 @@
+# idea-to-post
+
+An Archon workflow that turns two or three sentences into an X post and a 10-second square motion graphic that says the same thing.
+
+Built for the Dynamous Mini Hackathon #5, "Archon workflows for anything but coding", on 2026-12-18.
+
+```bash
+archon workflow run idea-to-post --no-worktree \
+  "Most small businesses lose a day a week to copy-paste between their tools. A governed workflow does that work the same way every time, logs every step, and asks a person before it touches money or a customer."
+```
+
+You get `post.txt`, `post.json` and `clip.mp4` (1080x1080) in the run's artifacts folder. Posting stays your job. The workflow never touches X.
+
+## Why a workflow and not a skill
+
+I used to ask my agent for "a post and a graphic about this" and got something different every time. Sometimes it invented a statistic. Sometimes the graphic text overflowed. Sometimes it was fine. A skill can't promise any of that.
+
+This workflow splits the job so each part is done by the thing that is good at it:
+
+| Step | Who does it | Why |
+|---|---|---|
+| Draft the post, headline, 3 beats and closer | A model, typed output | Wording is judgment |
+| 280 characters, slot lengths, no em dash, no banned words, no number the idea didn't contain, no copying the idea word for word | A Python script | These are facts. A model should not "check" them |
+| Same idea, point first, no hype, reads like a person | A second model with a fresh context, against `rubric.md` | Judgment, but independent of the writer |
+| Build the graphic | A fixed HTML template, filled by a script | The model never writes HTML, so the layout can't break |
+| Render the MP4 | HyperFrames | Deterministic render from HTML and GSAP |
+| Prove the output exists | A bash check | Exit code, not vibes |
+
+## How it runs
+
+```mermaid
+flowchart TD
+  A[idea: 2 or 3 sentences] --> L
+  subgraph L[write-loop: up to 3 rounds]
+    D[draft<br/>AI, typed fields] --> G[gate<br/>script: facts and lengths]
+    D --> R[review<br/>AI, fresh context, rubric.md]
+  end
+  L -->|gate.ok AND review.pass| F[final-gate<br/>same script, strict]
+  F --> X[render<br/>template + HyperFrames]
+  X --> P[proof<br/>clip.mp4 and post.txt exist]
+```
+
+Each round, the draft node sees the gate's problem list and the reviewer's notes from the round before. The loop ends when both pass (`until_bash`). Three failed rounds fail the run, and nothing renders.
+
+## Archon features it uses
+
+- `loop_group` with `until_bash` over two structured outputs: one from code, one from an AI reviewer
+- `output_format` on both AI nodes, so the loop condition reads typed fields, not prose
+- `context: fresh` on the reviewer, so it judges the draft without the writer's reasoning
+- `$LOOP_PREV.<node>.output` to feed each round's refusals back into the next draft
+- `script:` nodes with `runtime: uv` and `with:` bindings for every value a script reads
+- A versioned rubric file as the reviewer's standard. Change the rubric, change what passes
+- One workflow folder: YAML, commands, scripts, template, look, fixtures. Copy the folder to reuse it
+
+## Fixtures
+
+```text
+$ archon workflow test idea-to-post
+✔ fixtures/invented-number.stubs.yaml
+✔ fixtures/pass.stubs.yaml
+2 passed, 0 failed
+```
+
+`invented-number` is the one that matters. It runs the gate script for real against a draft that adds "40%" and an em dash, with the reviewer stubbed to approve. The gate refuses all three rounds, the loop fails, and nothing renders. A code check that has never been seen failing proves nothing.
+
+## Change the look
+
+`look.json` holds five values: background, text, accent, muted, font. Swap them for your brand. The template reads them; nothing else changes.
+
+## Requirements
+
+- Archon CLI (tested on v0.19.0)
+- Python with `uv`
+- Node.js (`npx` fetches HyperFrames 0.10.46 on first run; a render takes 2 to 3 minutes on a laptop)
+
+## Layout
+
+```text
+.archon/workflows/social/idea-to-post/
+  idea-to-post.yaml       the workflow
+  commands/draft.md       writer prompt
+  commands/review.md      reviewer prompt
+  rubric.md               what the reviewer checks
+  scripts/facts_gate.py   the code gate
+  scripts/render.py       fills the template, runs HyperFrames
+  template/index.html     the square motion graphic, with slots
+  look.json               colors and font
+  fixtures/               one green path, one real-code red path
+```
+
+MIT licensed. By [FIT Automate](https://fitautomate.com).

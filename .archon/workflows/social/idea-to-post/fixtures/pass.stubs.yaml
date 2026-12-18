@@ -1,0 +1,20 @@
+# Green path: draft, code gate and reviewer all pass on round one; render and proof stubbed.
+fixture:
+  expect: completed
+draft:
+  post: "Copy-paste between tools eats a day a week. A governed workflow does it the same way every time."
+  headline: "A day a week, gone"
+  beats: ["Copy-paste between tools", "Same steps every time", "A person approves money moves"]
+  closer: "Get the day back"
+gate:
+  ok: true
+  problems: []
+review:
+  pass: true
+  notes: ok
+final-gate:
+  ok: true
+  problems: []
+render: '{"clip": "clip.mp4", "post": "post.txt"}'
+proof: "ready"
+exec-code: false

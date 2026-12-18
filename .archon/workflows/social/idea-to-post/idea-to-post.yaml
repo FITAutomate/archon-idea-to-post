@@ -1,0 +1,98 @@
+# idea-to-post: two or three sentences become one X post and one square motion clip.
+#
+# DAG:
+#   write-loop (loop_group, max 3 rounds)
+#     draft   (AI, typed)     post text + headline + 3 beats, from the idea only
+#     gate    (script)        code checks: 280 chars, no em dash, no hashtag pile,
+#                             no number the idea did not contain, every slot fits its box
+#     review  (AI, fresh)     a second agent judges the draft against rubric.md
+#     -> repeat until gate.ok AND review.pass
+#   The gate saves each round's draft to $ARTIFACTS_DIR/draft.json; later nodes read that file.
+#   final-gate (script)       the same code check on the last draft, exit 1 on failure
+#   render  (script)          fills template/index.html, runs `hyperframes render`
+#   proof   (bash)            the MP4 exists and is not empty
+#
+# The model never writes HTML and never posts. Posting to X stays a human step.
+#
+# Run:
+#   archon workflow run idea-to-post --no-worktree "Most small firms lose a day a week to copy-paste between tools. One workflow fixes that."
+
+name: idea-to-post
+description: |
+  Use when: you have an idea in two or three sentences and want an X post and a square
+  motion graphic that says the same thing.
+  Does: drafts typed post fields -> code gate (length, em dash, invented numbers, slot fit)
+        -> fresh reviewer against rubric.md -> up to 3 rounds -> renders a 1080x1080 MP4
+        with HyperFrames -> proves the file exists.
+  Output: $ARTIFACTS_DIR/post.txt, post.json, clip.mp4.
+  NOT for: posting to X, threads, images from a model, voiceover.
+model: medium
+inputs:
+  idea:
+    default: ""
+    description: Optional. The idea for the code gate; when empty it uses the run message. Fixtures set it.
+
+worktree:
+  enabled: false
+
+nodes:
+  - id: write-loop
+    loop_group:
+      max_iterations: 3
+      nodes:
+        - id: draft
+          command: draft
+          allowed_tools: []
+          output_format:
+            type: object
+            properties:
+              post: { type: string }
+              headline: { type: string }
+              beats:
+                type: array
+                items: { type: string }
+              closer: { type: string }
+            required: [post, headline, beats, closer]
+
+        - id: gate
+          depends_on: [draft]
+          script: facts_gate
+          runtime: uv
+          with:
+            draft: "$draft.output"
+            strict: "0"
+
+        - id: review
+          depends_on: [draft]
+          command: review
+          context: fresh
+          allowed_tools: [Read]
+          output_format:
+            type: object
+            properties:
+              pass: { type: boolean }
+              notes: { type: string }
+            required: [pass, notes]
+      until_bash: 'test "$gate.output.ok" = "true" && test "$review.output.pass" = "true"'
+
+  - id: final-gate
+    depends_on: [write-loop]
+    script: facts_gate
+    runtime: uv
+    with:
+      draft: ""        # empty: read the draft the loop saved
+      strict: "1"
+
+  - id: render
+    depends_on: [final-gate]
+    script: render
+    runtime: uv
+    timeout: 900000
+
+  - id: proof
+    depends_on: [render]
+    bash: |
+      set -euo pipefail
+      test -s "$ARTIFACTS_DIR/clip.mp4" || { echo "no clip.mp4 in $ARTIFACTS_DIR" >&2; exit 1; }
+      test -s "$ARTIFACTS_DIR/post.txt" || { echo "no post.txt in $ARTIFACTS_DIR" >&2; exit 1; }
+      echo "ready: $ARTIFACTS_DIR/clip.mp4 and post.txt"
