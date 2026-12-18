@@ -1,6 +1,6 @@
 # Red path, real code: the gate script and until_bash run for real against a draft that adds
 # "40" and an em dash. The reviewer is stubbed to pass, so only the code gate stands between
-# this draft and a render. The gate refuses all 3 rounds, the loop fails, nothing renders.
+# this draft and a render. The gate refuses all 4 rounds, the loop fails, nothing renders.
 fixture:
   expect: failed
   fail-node: write-loop

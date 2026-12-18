@@ -1,7 +1,7 @@
 # idea-to-post: two or three sentences become one X post and one square motion clip.
 #
 # DAG:
-#   write-loop (loop_group, max 3 rounds)
+#   write-loop (loop_group, max 4 rounds)
 #     draft   (AI, typed)     post text + headline + 3 beats, from the idea only
 #     gate    (script)        code checks: 280 chars, no em dash, no hashtag pile,
 #                             no number the idea did not contain, every slot fits its box
@@ -38,7 +38,7 @@ worktree:
 nodes:
   - id: write-loop
     loop_group:
-      max_iterations: 3
+      max_iterations: 4
       nodes:
         - id: draft
           command: draft

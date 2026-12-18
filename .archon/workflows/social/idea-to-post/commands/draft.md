@@ -16,7 +16,7 @@ Fix every problem named above. Keep what the reviewer did not object to.
 
 - `post`: the X post. 280 characters or fewer, counted with spaces. Lead with the point. One idea. Plain words. At most one hashtag, and none is fine. No emoji.
 - `headline`: the first frame of the graphic. 6 words or fewer, 40 characters or fewer.
-- `beats`: exactly 3 short lines the graphic shows one after another. Each 48 characters or fewer.
+- `beats`: exactly 3 short lines the graphic shows one after another. Each 48 characters or fewer, counted with spaces. Aim for 35. Count before you return.
 - `closer`: the last frame. 5 words or fewer, 32 characters or fewer.
 
 ## Rules
