@@ -2,6 +2,8 @@
 
 An Archon workflow that turns two or three sentences into an X post and a 10-second square motion graphic that says the same thing.
 
+![Three frames from the example clip](example/frames.png)
+
 Built for the Dynamous Mini Hackathon #5, "Archon workflows for anything but coding", on 2026-12-18.
 
 ```bash
@@ -31,7 +33,7 @@ This workflow splits the job so each part is done by the thing that is good at i
 ```mermaid
 flowchart TD
   A[idea: 2 or 3 sentences] --> L
-  subgraph L[write-loop: up to 3 rounds]
+  subgraph L[write-loop: up to 4 rounds]
     D[draft<br/>AI, typed fields] --> G[gate<br/>script: facts and lengths]
     D --> R[review<br/>AI, fresh context, rubric.md]
   end
@@ -40,7 +42,7 @@ flowchart TD
   X --> P[proof<br/>clip.mp4 and post.txt exist]
 ```
 
-Each round, the draft node sees the gate's problem list and the reviewer's notes from the round before. The loop ends when both pass (`until_bash`). Three failed rounds fail the run, and nothing renders.
+Each round, the draft node sees the gate's problem list and the reviewer's notes from the round before. The loop ends when both pass (`until_bash`). Four failed rounds fail the run, and nothing renders.
 
 ## Archon features it uses
 
@@ -61,7 +63,27 @@ $ archon workflow test idea-to-post
 2 passed, 0 failed
 ```
 
-`invented-number` is the one that matters. It runs the gate script for real against a draft that adds "40%" and an em dash, with the reviewer stubbed to approve. The gate refuses all three rounds, the loop fails, and nothing renders. A code check that has never been seen failing proves nothing.
+`invented-number` is the one that matters. It runs the gate script for real against a draft that adds "40%" and an em dash, with the reviewer stubbed to approve. The gate refuses every round, the loop fails, and nothing renders. A code check that has never been seen failing proves nothing.
+
+## Real runs, including the one that failed
+
+Same idea every time: "Most small businesses lose a day a week to copy-paste between their tools. A governed workflow does that work the same way every time, logs every step, and asks a person before it touches money or a customer."
+
+**Run 1** passed, but the post was the idea pasted back word for word. Nothing caught it, so I added a code check for copying.
+
+**Run 2** failed, and that is the workflow doing its job:
+
+| Round | Code gate | Reviewer |
+|---|---|---|
+| 1 | ok | refused, rubric line 2: the post opened on the fragment "A day a week." |
+| 2 | refused: post copies the idea word for word | |
+| 3 | refused: beat 2 is 50 characters, beat 3 is 52, limit 48 | |
+
+Out of rounds, nothing rendered. I allowed a fourth round and told the writer to count characters.
+
+**Run 3** passed both gates on round one and rendered in about 2.5 minutes. The post, the fields and the clip are in [`example/`](example/):
+
+> Copy-paste between tools eats a day a week at most small businesses. A governed workflow takes it over: same result every run, every step logged, and a person approves before money or a customer is touched. #automation
 
 ## Change the look
 
