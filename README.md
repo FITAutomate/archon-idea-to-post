@@ -1,6 +1,6 @@
 # idea-to-post
 
-An Archon workflow that turns two or three sentences into an X post and a 10-second square motion graphic that says the same thing.
+An Archon workflow that turns two or three sentences into an X post, a LinkedIn post and a 10-second square motion graphic that say the same thing. A second workflow, `post-batch`, runs it over a queue of ideas.
 
 ![The example clip](example/clip.gif)
 
@@ -13,7 +13,7 @@ archon workflow run idea-to-post --no-worktree \
   "Most small businesses lose a day a week to copy-paste between their tools. A governed workflow does that work the same way every time, logs every step, and asks a person before it touches money or a customer."
 ```
 
-You get `post.txt`, `post.json` and `clip.mp4` (1080x1080) in the run's artifacts folder. Posting stays your job. The workflow never touches X.
+You get `post.txt` (X), `post-linkedin.txt`, `post.json` and `clip.mp4` (1080x1080) in the run's artifacts folder. Posting stays your job. The workflow never touches X or LinkedIn.
 
 ## Why FIT Automate built this
 
@@ -45,10 +45,35 @@ flowchart TD
   end
   L -->|gate.ok AND review.pass| F[final-gate<br/>same script, strict]
   F --> X[render<br/>template + HyperFrames]
-  X --> P[proof<br/>clip.mp4 and post.txt exist]
+  X --> P[proof<br/>clip.mp4 and both posts exist]
 ```
 
 Each round, the draft node sees the gate's problem list and the reviewer's notes from the round before. The loop ends when both pass (`until_bash`). Four failed rounds fail the run, and nothing renders.
+
+## A batch from a queue
+
+`post-batch` takes the open ideas from a queue file and runs `idea-to-post` once for each. Copy `ideas.example.md` to `ideas.md` and add one bullet per idea:
+
+```markdown
+- [ ] Two or three sentences. Put in every fact the post may use.
+```
+
+```bash
+archon workflow run post-batch --no-worktree --input queue=ideas.md --input limit=5 "batch"
+```
+
+```mermaid
+flowchart LR
+  Q[ideas.md<br/>open bullets] --> L[load<br/>script]
+  L --> E[post-each<br/>one idea-to-post child run per idea]
+  E --> C[collect<br/>script]
+  C --> B[batch.md and one folder per idea]
+  C -->|ticks the ideas that became a post| Q
+```
+
+Each idea is its own child run, with its own loop, gates and artifacts. An idea the gates refuse stays open in the queue and `batch.md` says so; the other ideas still finish. A batch where no idea produced a post fails. `batch.md` puts each idea beside its two posts, so you read the post against the idea before you post it.
+
+The queue file is the whole interface. A person can fill it, or an agent that prepares ideas ahead of time.
 
 ## Archon features it uses
 
@@ -58,6 +83,7 @@ Each round, the draft node sees the gate's problem list and the reviewer's notes
 - `$LOOP_PREV.<node>.output` to feed each round's refusals back into the next draft. In run 2, round 3 dropped the copied post after the gate named it. The run log does not store prompts, so that is a hint, not proof
 - `script:` nodes with `runtime: uv` and `with:` bindings for every value a script reads
 - A versioned rubric file as the reviewer's standard. Change the rubric, change what passes
+- `workflow:` with `fan_out` in `post-batch`: one governed child run per idea, two at a time, and `returns:` on the child so the parent reads each run's file paths
 - One workflow folder: YAML, commands, scripts, template, look, fixtures. Copy the folder to reuse it, at the same path: `render.py` and `review.md` name `.archon/workflows/social/idea-to-post/`
 
 ## Fixtures
@@ -119,6 +145,12 @@ Out of rounds, nothing rendered. I allowed a fourth round and told the writer to
   template/index.html     the square motion graphic, with slots
   look.json               colors and font
   fixtures/               one green path, one real-code red path
+.archon/workflows/social/post-batch/
+  post-batch.yaml         the batch workflow
+  scripts/load_queue.py   picks the open ideas
+  scripts/collect_batch.py  one folder per idea, batch.md, ticks the queue
+  fixtures/               one green path, one real-code red path
+ideas.example.md          a queue to copy to ideas.md
 ```
 
 MIT licensed. By [FIT Automate](https://fitautomate.com).

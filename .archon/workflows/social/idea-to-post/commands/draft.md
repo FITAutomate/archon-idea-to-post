@@ -14,7 +14,11 @@ Code check: $LOOP_PREV.gate.output
 
 Reviewer: $LOOP_PREV.review.output
 
-Fix every problem named above. Keep what the reviewer did not object to.
+Your last draft (empty on the first round):
+
+$LOOP_PREV.draft.output
+
+Start from your last draft. Fix every problem named above and change nothing else: a sentence the feedback did not name stays as it is. Do not bring back a line an earlier round removed.
 
 ## Return these fields
 
