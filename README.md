@@ -2,6 +2,8 @@
 
 An Archon workflow that turns two or three sentences into an X post and a 10-second square motion graphic that says the same thing.
 
+![The example clip](example/clip.gif)
+
 ![Three frames from the example clip](example/frames.png)
 
 Built for the Dynamous Mini Hackathon #5, "Archon workflows for anything but coding", on 2026-12-18.
@@ -15,7 +17,7 @@ You get `post.txt`, `post.json` and `clip.mp4` (1080x1080) in the run's artifact
 
 ## Why a workflow and not a skill
 
-I used to ask my agent for "a post and a graphic about this" and got something different every time. Sometimes it invented a statistic. Sometimes the graphic text overflowed. Sometimes it was fine. A skill can't promise any of that.
+One prompt that says "write a post and make a graphic" can't promise much. It can add a statistic nobody gave it. It can write a headline too long for the frame. It can do both differently tomorrow.
 
 This workflow splits the job so each part is done by the thing that is good at it:
 
@@ -49,10 +51,10 @@ Each round, the draft node sees the gate's problem list and the reviewer's notes
 - `loop_group` with `until_bash` over two structured outputs: one from code, one from an AI reviewer
 - `output_format` on both AI nodes, so the loop condition reads typed fields, not prose
 - `context: fresh` on the reviewer, so it judges the draft without the writer's reasoning
-- `$LOOP_PREV.<node>.output` to feed each round's refusals back into the next draft
+- `$LOOP_PREV.<node>.output` to feed each round's refusals back into the next draft. In run 2, round 3 dropped the copied post after the gate named it. The run log does not store prompts, so that is a hint, not proof
 - `script:` nodes with `runtime: uv` and `with:` bindings for every value a script reads
 - A versioned rubric file as the reviewer's standard. Change the rubric, change what passes
-- One workflow folder: YAML, commands, scripts, template, look, fixtures. Copy the folder to reuse it
+- One workflow folder: YAML, commands, scripts, template, look, fixtures. Copy the folder to reuse it, at the same path: `render.py` and `review.md` name `.archon/workflows/social/idea-to-post/`
 
 ## Fixtures
 
@@ -93,7 +95,8 @@ Out of rounds, nothing rendered. I allowed a fourth round and told the writer to
 
 - Archon CLI (tested on v0.19.0)
 - Python with `uv`
-- Node.js (`npx` fetches HyperFrames 0.10.46 on first run; a render takes 2 to 3 minutes on a laptop)
+- Node.js (`npx` fetches HyperFrames 0.10.46 on first run; a render took about 2.5 minutes on a Windows 11 workstation)
+- ffmpeg on PATH (present on the test machine; not checked without it)
 
 ## Layout
 
