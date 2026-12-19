@@ -117,9 +117,9 @@ Out of rounds, nothing rendered. I allowed a fourth round and told the writer to
 
 > Copy-paste between tools eats a day a week at most small businesses. A governed workflow takes it over: same result every run, every step logged, and a person approves before money or a customer is touched. #automation
 
-**Run 4** used a real idea: a story from my guest spot on episode 32 of the It's Adam Show. It failed after 4 rounds. The copy check flagged every retold phrase as copying, and the reviewer twice refused a beat that stated "3 to 5 hours" as a fact when the idea said "if". The reviewer was right. The copy check was too strict, so it now flags a post only when more than 40% of it repeats the idea.
+**Run 4** used a real idea: a story from my guest spot on episode 32 of the It's Adam podcast. It failed after 4 rounds. The copy check flagged every retold phrase as copying, and the reviewer twice refused a beat that stated "3 to 5 hours" as a fact when the idea said "if". The reviewer was right. The copy check was too strict, so it now flags a post only when more than 40% of it repeats the idea.
 
-**Run 5** is the same idea after that fix. Its output is in [`example/podcast/`](example/podcast/).
+**Run 5** is the same idea after that fix, and it passed. [`example/podcast/`](example/podcast/) holds a later run of the same story, with the LinkedIn post beside the X post.
 
 ## Change the look
 
